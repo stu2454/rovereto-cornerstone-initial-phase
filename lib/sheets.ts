@@ -69,15 +69,15 @@ async function deleteRow(tab: string, rowIndex: number) {
   const sheets = await getSheetsClient();
   // Get sheet ID for the named tab
   const meta = await sheets.spreadsheets.get({ spreadsheetId: SHEET_ID });
-  const sheet = meta.data.sheets?.find(s => s.properties?.title === tab);
-  if (!sheet?.properties?.sheetId == null) throw new Error(`Sheet tab '${tab}' not found`);
+  const sheetId = meta.data.sheets?.find(s => s.properties?.title === tab)?.properties?.sheetId;
+  if (sheetId == null) throw new Error(`Sheet tab '${tab}' not found`);
   await sheets.spreadsheets.batchUpdate({
     spreadsheetId: SHEET_ID,
     requestBody: {
       requests: [{
         deleteDimension: {
           range: {
-            sheetId: sheet.properties!.sheetId!,
+            sheetId,
             dimension: 'ROWS',
             startIndex: rowIndex - 1,
             endIndex: rowIndex,
