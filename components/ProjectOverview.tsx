@@ -95,10 +95,10 @@ export default function ProjectOverview({ settings, categories, items, onNavigat
           <div>
             <div className="font-semibold text-navy mb-1">Owner view-only link</div>
             <p className="text-gray-600">
-              Share the schedule with Stuart and Amy using the <strong>Share</strong> button in the top-right
-              corner of any page. That link opens the app in read-only mode — they can see everything but
-              cannot make changes. Use it for progress updates and milestone reviews rather than emailing
-              spreadsheets.
+              Click <strong>Copy view-only link</strong> in the top-right of the header. That copies a URL
+              to your clipboard — send it to Stuart and Amy however you like (email, text). When they open
+              it they see the full schedule but cannot edit anything. They can bookmark it and check back
+              any time. The link will always show the current live data.
             </p>
           </div>
 
