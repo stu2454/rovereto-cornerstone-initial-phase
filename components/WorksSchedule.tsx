@@ -227,7 +227,7 @@ function CategoryCard({
   const rollupStatus: StatusValue = statusOrder.find(s => items.some(i => i.status === s)) ?? 'not_started';
 
   // All trades mentioned in this category
-  const allTrades = [...new Set(items.flatMap(i => i.trades))].slice(0, 5);
+  const allTrades = Array.from(new Set(items.flatMap(i => i.trades))).slice(0, 5);
 
   return (
     <div className="bg-white border border-cream-dark rounded-xl mb-3 overflow-hidden">
