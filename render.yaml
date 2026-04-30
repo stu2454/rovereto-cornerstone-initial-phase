@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: rovereto-cornerstone
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    envVars:
+      - key: GOOGLE_SHEETS_ID
+        value: 1qM-i6WedKRwLDMclIyRXYCoXRbGGgyxcczCT3As_cAg
+      - key: GOOGLE_SERVICE_ACCOUNT_KEY
+        sync: false
