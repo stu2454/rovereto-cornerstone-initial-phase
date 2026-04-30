@@ -17,13 +17,14 @@ interface Props {
 // ─── ITEM MODAL ──────────────────────────────────────────────────────────────
 
 function ItemModal({
-  item, categories, trades, onClose, onSave
+  item, categories, trades, onClose, onSave, onDelete
 }: {
   item: Partial<LineItem> & { category_id: string };
   categories: Category[];
   trades: Trade[];
   onClose: () => void;
   onSave: (data: Partial<LineItem>) => Promise<void>;
+  onDelete?: () => void;
 }) {
   const [form, setForm] = useState({
     description:     item.description || '',
@@ -198,7 +199,16 @@ function ItemModal({
               {saveError}
             </div>
           )}
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-between gap-3">
+          {onDelete ? (
+            <button
+              onClick={onDelete}
+              className="text-sm px-4 py-2 text-red-500 border border-red-200 rounded-lg hover:bg-red-50 transition"
+            >
+              Delete item
+            </button>
+          ) : <span />}
+          <div className="flex gap-3">
           <button onClick={onClose} className="text-sm px-4 py-2 border border-cream-dark rounded-lg hover:bg-cream transition">
             Cancel
           </button>
@@ -209,6 +219,7 @@ function ItemModal({
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
+          </div>
           </div>
         </div>
       </div>
@@ -357,14 +368,6 @@ function CategoryCard({
                     >
                       Edit
                     </button>
-                    {item.is_custom && (
-                      <button
-                        onClick={() => onDelete(item)}
-                        className="text-xs px-2 py-1 text-red-500 border border-red-200 rounded hover:bg-red-50 transition"
-                      >
-                        ×
-                      </button>
-                    )}
                   </div>
                 )}
               </div>
@@ -505,6 +508,9 @@ export default function WorksSchedule({
           trades={trades}
           onClose={() => setModal(null)}
           onSave={handleSave}
+          onDelete={modal.item.id && modal.item.is_custom
+            ? () => { handleDelete(modal.item as LineItem); setModal(null); }
+            : undefined}
         />
       )}
     </div>
