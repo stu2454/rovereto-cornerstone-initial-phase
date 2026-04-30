@@ -37,6 +37,7 @@ function ItemModal({
     category_id:     item.category_id,
   });
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const toggleTrade = (name: string) => {
     setForm(f => ({
@@ -49,9 +50,15 @@ function ItemModal({
 
   const handleSave = async () => {
     setSaving(true);
-    await onSave(form);
-    setSaving(false);
-    onClose();
+    setSaveError(null);
+    try {
+      await onSave(form);
+      onClose();
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Save failed — check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const label = 'block text-xs font-medium text-gray-500 mb-1';
@@ -185,7 +192,13 @@ function ItemModal({
           </div>
         </div>
 
-        <div className="sticky bottom-0 bg-white border-t border-cream-dark px-6 py-4 flex justify-end gap-3">
+        <div className="sticky bottom-0 bg-white border-t border-cream-dark px-6 py-4">
+          {saveError && (
+            <div className="text-xs text-red-600 mb-3 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {saveError}
+            </div>
+          )}
+          <div className="flex justify-end gap-3">
           <button onClick={onClose} className="text-sm px-4 py-2 border border-cream-dark rounded-lg hover:bg-cream transition">
             Cancel
           </button>
@@ -196,6 +209,7 @@ function ItemModal({
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
+          </div>
         </div>
       </div>
     </div>
@@ -428,20 +442,20 @@ export default function WorksSchedule({
   };
 
   const handleSave = async (data: Partial<LineItem>) => {
-    if (modal?.item.id) {
-      // Update existing
-      await fetch(`/api/items/${modal.item.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-    } else {
-      // Create new
-      await fetch('/api/items', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, is_custom: true }),
-      });
+    const res = modal?.item.id
+      ? await fetch(`/api/items/${modal.item.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+      : await fetch('/api/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, is_custom: true }),
+        });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `Server error ${res.status}`);
     }
     mutateItems();
   };
